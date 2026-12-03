@@ -100,9 +100,7 @@
   .dot{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#7c5cff,#c321b5);display:inline-block}
   .close{display:none}
 
-  .credit{position:fixed;left:clamp(24px,10vw,150px);bottom:30px;padding-left:20px;font-size:13px;color:#a0a0aa;z-index:3}
-  .credit::before{content:"";position:absolute;left:-40px;right:-20px;top:-30px;bottom:-30px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,var(--bg-a) 70%);transition:background .6s}
-  .credit b{font-weight:500;color:#80808c}
+  .stamp b{font-weight:500;color:#80808c}
   .stamp{position:fixed;right:48px;bottom:36px;font-size:13px;color:#aaa}
 
   @media (max-width:860px){
@@ -116,9 +114,7 @@
     .preview{padding:0;position:relative}
     .frame{height:70vh}
     .close{display:block;position:fixed;top:14px;right:18px;font-size:30px;line-height:1;border:0;background:none;color:var(--ink);cursor:pointer;z-index:5}
-    .stamp{display:none}
-    .credit{position:static;padding:0 20px 28px}
-    .credit::before{display:none}
+    .stamp{position:static;padding:0 20px 28px}
     body.has-sel{overflow:hidden}
   }
 </style>
@@ -153,8 +149,7 @@
     </section>
   </main>
 </div>
-<div class="credit">Design inspired by <b>Seyit Yilmaz</b></div>
-<div class="stamp">Dec '26</div>
+<div class="stamp">Design inspired by <b>Seyit Yilmaz</b> · Dec '26</div>
 
 <script>
 const DRIVE_FILE = id => `https://drive.google.com/file/d/${id}/preview`;
