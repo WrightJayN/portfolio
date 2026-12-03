@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jay Wright — CNS student, UTech Ja</title>
+<style>
+  :root{
+    --ink:#0b0b0f; --muted:#8a8a94; --accent:#c321b5;
+    --bg-a:#f4f2fb; --bg-b:#eceaf6; --tint:rgba(190,170,240,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);overflow:hidden;
+    background:linear-gradient(135deg,var(--bg-a),var(--bg-b) 60%,#f6f4fc);
+    transition:background .6s ease;
+  }
+  body.has-sel{--bg-a:#e9f0fb;--bg-b:#e3eaf7;--tint:rgba(130,190,240,.25)}
+  body::before{ /* soft blurred glow behind preview */
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(40vw 40vw at 62% 45%,var(--tint),transparent 70%);
+    transition:background .6s ease;
+  }
+  .layout{position:relative;height:100vh;display:grid;grid-template-columns:minmax(300px,34vw) 1fr;max-width:1500px;margin:0 auto;padding-left:clamp(24px,10vw,150px)}
+
+  /* LEFT */
+  aside{display:flex;flex-direction:column;height:100vh;padding-top:clamp(24px,8vh,90px);min-width:0}
+  .who{padding:0 20px 18px}
+  .who h1{font-size:20px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
+  .who p{font-size:15px;color:var(--muted);margin-top:2px}
+  nav{flex:1;overflow-y:auto;padding:4px 0 80px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 60px),transparent);
+            mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 60px),transparent)}
+  nav::-webkit-scrollbar{display:none}
+  .group-label{font-size:13px;color:var(--muted);padding:18px 20px 8px;letter-spacing:.02em}
+  .item{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    width:280px;max-width:100%;height:60px;margin:4px 0;padding:0 20px;
+    border:0;background:transparent;font:inherit;font-size:17.5px;color:var(--ink);text-align:left;cursor:pointer;
+    border-radius:20px;transition:background .25s,box-shadow .25s,transform .25s;
+  }
+  .item span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .yr{font-size:17px;color:var(--muted);flex:none}
+  .item:hover{background:rgba(255,255,255,.45)}
+  .item.active{background:#fff;box-shadow:0 8px 28px rgba(60,70,120,.16);width:282px;margin-left:-4px;padding-left:24px;padding-right:24px}
+  .item.soon{color:#a9a9b3}
+  .item.soon .yr::before{content:"soon · ";font-size:12px}
+  .item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* RIGHT */
+  main{position:relative;display:flex;align-items:center;justify-content:center;padding:0 40px;min-width:0}
+  .intro{max-width:480px;width:100%;transition:opacity .35s,transform .35s}
+  .intro h2{font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+  .intro h2 em{font-style:normal;color:var(--accent)}
+  .intro .links{margin-top:6px;display:flex;gap:14px;font-size:20px}
+  .intro .links button{border:0;background:none;font:inherit;color:var(--muted);cursor:pointer;padding:0}
+  .intro .links button:hover{color:var(--ink)}
+  .about{margin-top:18px;font-size:16px;line-height:1.55;color:#4a4a55;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s}
+  .about.open{max-height:200px;opacity:1}
+  body.has-sel .intro{opacity:0;transform:scale(.97);pointer-events:none;position:absolute}
+
+  .preview{position:absolute;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .4s,transform .4s;width:min(100%,860px);padding:0 40px}
+  body.has-sel .preview{opacity:1;transform:none;pointer-events:auto}
+  .frame{width:100%;height:min(68vh,640px);background:#fff;border-radius:22px;overflow:hidden;position:relative;
+    box-shadow:0 30px 80px rgba(50,70,130,.22),0 0 0 1px rgba(255,255,255,.8) inset}
+  .frame .layer{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff;
+    opacity:0;filter:blur(10px);transform:scale(.97);pointer-events:none;
+    transition:opacity .45s ease,filter .45s ease,transform .45s ease}
+  .frame .layer.on{opacity:1;filter:none;transform:none;pointer-events:auto}
+  .layer iframe{width:100%;height:100%;border:0;display:block}
+  .layer img.shot{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+  .layer iframe.scaled{position:absolute;top:0;left:0;width:1280px;height:800px;transform-origin:0 0}
+  .layer.vid{background:#0b0d1a}
+  .vwrap{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:16/9;background:#000}
+  .vwrap>*{position:absolute;inset:0}
+  .thumb{display:none;background:#000}
+  .thumb.show{display:block}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb a{position:absolute;inset:0;display:grid;place-items:center}
+  .thumb .play{width:84px;height:60px;border-radius:16px;background:#f00;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s}
+  .thumb a:hover .play{transform:scale(1.08)}
+  .thumb .play::after{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+  .repo-unused{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:linear-gradient(160deg,#fff,#f1f3fa)}
+  .repo svg{width:72px;height:72px;fill:#1b1f24}
+  .repo h3{font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .repo p{color:var(--muted);font-size:16px}
+  .repo a{margin-top:8px;padding:12px 26px;border-radius:999px;background:#1b1f24;color:#fff;text-decoration:none;font-size:16px;transition:transform .2s}
+  .repo a:hover{transform:scale(1.05)}
+  .cover{position:absolute;top:0;right:0;bottom:0;width:36%;background:#fff;z-index:2;pointer-events:none;opacity:0;transition:opacity .45s}
+  .cover.on{opacity:1}
+  .caption{transition:opacity .25s}
+  .caption.swap{opacity:0}
+  .frame .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;pointer-events:none}
+  .caption{margin-top:22px;font-size:15px;color:#555;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .caption b{font-weight:500;color:var(--ink)}
+  .caption a{color:var(--accent);text-decoration:none}
+  .caption a:hover{text-decoration:underline}
+  .dot{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#7c5cff,#c321b5);display:inline-block}
+  .close{display:none}
+
+  .stamp{position:fixed;right:48px;bottom:36px;font-size:13px;color:#aaa}
+
+  @media (max-width:860px){
+    body{overflow:auto}
+    .layout{display:block;height:auto;padding:0 16px}
+    aside{height:auto}
+    nav{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:60px}
+    .item,.item.active{width:100%;margin-left:0}
+    main{position:fixed;inset:0;padding:16px;background:rgba(235,238,248,.92);backdrop-filter:blur(14px);display:none}
+    body.has-sel main{display:flex}
+    .preview{padding:0;position:relative}
+    .frame{height:70vh}
+    .close{display:block;position:fixed;top:14px;right:18px;font-size:30px;line-height:1;border:0;background:none;color:var(--ink);cursor:pointer;z-index:5}
+    .stamp{display:none}
+    body.has-sel{overflow:hidden}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="who">
+      <h1 id="home">Jay Wright</h1>
+      <p>CNS student · UTech, Ja</p>
+    </div>
+    <nav id="nav" aria-label="Projects"></nav>
+  </aside>
+
+  <main>
+    <section class="intro" id="intro">
+      <h2>Jay Wright,<br>computer networking student at <em>UTech, Ja</em></h2>
+      <div class="links">
+        <button id="aboutBtn">About</button>
+        <button data-jump="Games">Games</button>
+        <button data-jump="Study Guides">Study Guides</button>
+        <button data-jump="Apps">Apps</button>
+        <button data-jump="Videos">Videos</button>
+      </div>
+      <p class="about" id="about">I build learning games, study guides, planners and tutorial videos for fellow students at the University of Technology, Jamaica. Pick anything on the left to preview it here.</p>
+    </section>
+
+    <section class="preview" id="preview" aria-live="polite">
+      <button class="close" id="close" aria-label="Close preview">×</button>
+      <div class="frame"><div class="cover" id="cover"></div><div class="loading" id="loading">Loading…</div></div>
+      <div class="caption" id="caption"><i class="dot"></i><b id="capTitle"></b><span id="capMeta"></span><a id="capLink" target="_blank" rel="noopener">Open ↗</a></div>
+    </section>
+  </main>
+</div>
+<div class="stamp">Dec '26</div>
+
+<script>
+const DRIVE_FILE = id => `https://drive.google.com/file/d/${id}/preview`;
+const DRIVE_FOLDER = id => `https://drive.google.com/embeddedfolderview?id=${id}#list`;
+
+const data = [
+ {group:"Games", items:[
+  {t:"Database Game", y:"Y2", u:"https://wrightjayn.github.io/data-yard/"},
+  {t:"Interactive Database Game", y:"Y2", u:"https://wrightjayn.github.io/erd-quest/"},
+  {t:"OS Game", y:"Y2", u:"https://wrightjayn.github.io/kernelton/"},
+  {t:"NOSA Game", y:"Y2", u:"https://wrightjayn.github.io/signal-box/"},
+ ]},
+ {group:"Study Guides", items:[
+  {t:"General Folder", y:"Y2", u:"https://drive.google.com/drive/folders/1m3zIATD-X1Ft9YAXWz1nSLSuBqJ2WNYE?usp=drive_link", e:DRIVE_FOLDER("1m3zIATD-X1Ft9YAXWz1nSLSuBqJ2WNYE"), hideCol:true},
+  {t:"Database Design", y:"Y2", u:"https://drive.google.com/file/d/1bfhMevNampldL4lOHzkriy01t1oCzI8r/view?usp=drive_link", e:DRIVE_FILE("1bfhMevNampldL4lOHzkriy01t1oCzI8r")},
+  {t:"Operating Systems", y:"Y2", u:"https://drive.google.com/file/d/1niiVNo45_nEWmXmpHKELXJZJXR8vjpWV/view?usp=drive_link", e:DRIVE_FILE("1niiVNo45_nEWmXmpHKELXJZJXR8vjpWV")},
+  {t:"Software Engineering", y:"Y2", u:"https://drive.google.com/file/d/14_yAesq9x4MbQHRGJ3yDey2Dh39GcDqZ/view?usp=drive_link", e:DRIVE_FILE("14_yAesq9x4MbQHRGJ3yDey2Dh39GcDqZ")},
+ ]},
+ {group:"Apps", items:[
+  {t:"SCIT Shop", y:"Y2", u:"https://github.com/WrightJayN/scit-shop-cashier", gif:"assets/scit-shop.png"},
+  {t:"SCIT Planner", y:"Y1", u:"https://wrightjayn.github.io/utech-scit-planner/"},
+  {t:"CNS Planner", y:"Y1", u:"https://wrightjayn.github.io/utech-cns-planner/"},
+  {t:"CS Planner", y:"Y1", u:"https://wrightjayn.github.io/utech-cs-planner/"},
+  {t:"CIS Planner", y:"Y1", u:"https://wrightjayn.github.io/utech-cis-planner/"},
+  {t:"AI Planner", y:"Y2", u:"https://wrightjayn.github.io/utech-ai-planner/"},
+  {t:"Gaming Planner", y:"Y2", u:"https://wrightjayn.github.io/utech-gaming-planner/"},
+  {t:"Animation Planner", y:"Y2", u:"https://wrightjayn.github.io/utech-ani-planner/"},
+  {t:"UDS", y:"Y1", u:"https://wrightjayn.github.io/UDS/"},
+  {t:"UniGPA", y:"Y1", u:"https://wrightjayn.github.io/UniGPA/"},
+  {t:"Animation Portfolio Site", y:"Y2", u:"https://utech-animation.onrender.com/", gif:"assets/animation-site.gif"},
+ ]},
+ {group:"Videos", items:[
+  {t:"Complete Database Playlist", y:"Y2", u:"https://youtube.com/playlist?list=PLcT1aO6Eaw9g", list:"PLcT1aO6Eaw9g", thumb:"assets/playlist-thumb.png", thumbOnly:true},
+  {t:"Add Turnitin to Moodle", y:"Y1", u:"https://youtu.be/8uwfYd15Ogs", yt:"8uwfYd15Ogs"},
+  {t:"Generate a Turnitin Report", y:"Y1", u:"https://youtu.be/DR0i27TcwoI", yt:"DR0i27TcwoI"},
+  {t:"Find Modules on New Moodle", y:"Y1", u:"https://youtu.be/bjJZragESLc", yt:"bjJZragESLc"},
+  {t:"Know Your Diet Sheet (CNS)", y:"Y1", u:"https://youtu.be/Y1sQqAZY1I0", yt:"Y1sQqAZY1I0"},
+ ]},
+];
+
+const nav = document.getElementById('nav');
+const frameBox = document.querySelector('.frame');
+const loading = document.getElementById('loading');
+const caption = document.getElementById('caption');
+const canHover = matchMedia('(hover:hover)').matches;
+let current = null, currentFrame = null, timer = null;
+const frames = new Map();
+
+data.forEach(g=>{
+  const l = document.createElement('div');
+  l.className='group-label'; l.textContent=g.group; l.dataset.group=g.group;
+  nav.appendChild(l);
+  g.items.forEach(it=>{
+    const b = document.createElement('button');
+    b.className='item'+(it.u?'':' soon');
+    b.innerHTML=`<span>${it.t}</span><span class="yr">${it.y}</span>`;
+    if(it.u){
+      if(canHover){
+        b.addEventListener('mouseenter',()=>{clearTimeout(timer);timer=setTimeout(()=>select(it,b),90)});
+        b.addEventListener('mouseleave',()=>clearTimeout(timer));
+        b.addEventListener('click',()=>window.open(it.u,'_blank','noopener'));
+      } else b.addEventListener('click',()=>select(it,b));
+      b.addEventListener('focus',()=>select(it,b));
+    } else b.disabled=true;
+    nav.appendChild(b);
+  });
+});
+
+// render pages at a desktop width and scale them down so the whole page sits inside the card
+function fit(){
+  const w=frameBox.clientWidth, h=frameBox.clientHeight, base=1280, k=w/base;
+  frameBox.querySelectorAll('iframe.scaled').forEach(i=>{
+    i.style.transform=`scale(${k})`; i.style.height=(h/k)+'px';
+  });
+}
+new ResizeObserver(fit).observe(frameBox);
+
+let ytReady=null;
+function loadYT(){
+  if(ytReady) return ytReady;
+  ytReady=new Promise(res=>{
+    if(window.YT&&YT.Player) return res();
+    const t=document.createElement('script'); t.src='https://www.youtube.com/iframe_api'; document.head.appendChild(t);
+    window.onYouTubeIframeAPIReady=res;
+  });
+  return ytReady;
+}
+function buildLayer(it){
+  const f=document.createElement('div'); f.className='layer';
+  if(it.yt||it.list) f.classList.add('vid');
+  if(it.gif){
+    const im=new Image(); im.className='shot'; im.alt=it.t+' screen recording'; im.src=it.gif; f.appendChild(im);
+    return f;
+  }
+  if(it.yt||it.list){
+    const thumbUrl=it.thumb||`https://i.ytimg.com/vi/${it.yt}/hqdefault.jpg`;
+    const th=document.createElement('div'); th.className='thumb';
+    th.innerHTML=`<img alt="" src="${thumbUrl}"><a href="${it.u}" target="_blank" rel="noopener" aria-label="Play ${it.t} on YouTube"><span class="play"></span></a>`;
+    const slot=document.createElement('div'); const wrap=document.createElement('div'); wrap.className='vwrap'; wrap.append(slot,th); f.append(wrap);
+    if(it.thumbOnly){ th.classList.add('show'); return f; }
+    const fail=()=>{th.classList.add('show'); if(f===currentFrame) loading.style.display='none';};
+    loadYT().then(()=>{
+      try{
+        new YT.Player(slot,{
+          width:'100%',height:'100%',
+          videoId:it.yt,
+          playerVars:it.list?{listType:'playlist',list:it.list,rel:0}:{rel:0},
+          events:{onError:fail,onReady:()=>{if(f===currentFrame) loading.style.display='none'}}
+        });
+      }catch(e){fail()}
+    });
+    setTimeout(()=>{ if(!f.querySelector('iframe')) fail(); },6000); // API blocked / offline
+    f.dataset.fresh='1';
+    return f;
+  }
+  const i=document.createElement('iframe');
+  i.className='scaled'; i.title=it.t; i.referrerPolicy='no-referrer'; i.allow='fullscreen; autoplay; encrypted-media';
+  i.addEventListener('load',()=>{ if(f===currentFrame) loading.style.display='none'; });
+  i.src=it.e||it.u; f.appendChild(i); f.dataset.fresh='1'; requestAnimationFrame(fit);
+  return f;
+}
+
+function host(u){try{return new URL(u).hostname.replace('www.','')}catch{return ''}}
+
+function select(it,btn){
+  if(current===btn) return;
+  if(current) current.classList.remove('active');
+  current=btn; btn.classList.add('active');
+  document.body.classList.add('has-sel');
+
+  // crossfade: keep each layer once built, just swap which one is visible
+  let f = frames.get(it);
+  if(!f){ f=buildLayer(it); frameBox.appendChild(f); frames.set(it,f); }
+  loading.style.display = f.dataset.fresh ? 'grid' : 'none';
+  if(f.dataset.fresh) setTimeout(()=>{delete f.dataset.fresh; if(f===currentFrame) loading.style.display='none'},4000);
+  if(currentFrame) currentFrame.classList.remove('on');
+  currentFrame=f;
+  requestAnimationFrame(()=>f.classList.add('on'));
+
+  document.getElementById('cover').classList.toggle('on',!!it.hideCol);
+  caption.classList.add('swap');
+  setTimeout(()=>{
+    document.getElementById('capTitle').textContent=it.t;
+    document.getElementById('capMeta').textContent='· '+host(it.u)+' · Year '+it.y.slice(1);
+    document.getElementById('capLink').href=it.u;
+    caption.classList.remove('swap');
+  },180);
+}
+function clear(){
+  if(current) current.classList.remove('active');
+  if(currentFrame) currentFrame.classList.remove('on');
+  document.getElementById('cover').classList.remove('on');
+  current=null; currentFrame=null; document.body.classList.remove('has-sel');
+}
+document.getElementById('home').onclick=clear;
+document.getElementById('close').onclick=clear;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
+document.getElementById('aboutBtn').onclick=()=>document.getElementById('about').classList.toggle('open');
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
+  const el=nav.querySelector(`[data-group="${b.dataset.jump}"]`);
+  nav.scrollTo({top:el.offsetTop-nav.offsetTop-8,behavior:'smooth'});
+});
+</script>
+</body>
+</html>
